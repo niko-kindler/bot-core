@@ -18,21 +18,27 @@ Tabellen, Jobs, Handler) bleibt im jeweiligen Bot.
 
 ## Einbindung
 
-In der `requirements.txt` des Bots:
+In der `requirements.txt` des Bots – **an einem Versions-Tag pinnen**, nicht an
+`main`:
 
 ```
-bot-core @ git+https://github.com/niko-kindler/bot-core.git@main
+bot-core @ git+https://github.com/niko-kindler/bot-core.git@v0.1.1
 ```
+
+Hintergrund: Docker cached den pip-Layer solang die `requirements.txt`
+unverändert ist. Ein beweglicher Verweis wie `@main` wird beim Build nicht
+neu aufgelöst – der Bot liefbe still die alte Core-Version. Mit Tag ändert
+sich die Zeile bei jedem Update, der Build zieht neu.
 
 Lokale Entwicklung ohne Installation: `PYTHONPATH=../bot-core python -m pytest`
 oder `pip install -e ../bot-core`.
 
 ## Synchron halten
 
-Änderungen werden hier im Core-Repo committed und gepusht; die Bots ziehen die
-neue Version nach, indem sie den Verweis in der `requirements.txt` auf einen
-neuen Stand heben (Branch/Tags). Domänen-Änderungen betreffen nur den
-jeweiligen Bot.
+Änderungen werden hier im Core-Repo committed, mit Versions-Tag versehen
+(`git tag v0.1.2 && git push origin v0.1.2`) und gepusht; die Bots ziehen die
+neue Version nach, indem sie den Tag in ihrer `requirements.txt` anheben.
+Domänen-Änderungen betreffen nur den jeweiligen Bot.
 
 Erste Nutzer: [abnehm-coach](https://github.com/niko-kindler/abnehmcoach),
 familien-bot (in Planung).
