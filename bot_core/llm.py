@@ -2,6 +2,7 @@
 Prompts und Antwort-Schemas bleiben Domäne des jeweiligen Bots."""
 import asyncio
 import logging
+import time
 from typing import Any, Callable
 
 from google.genai import types
@@ -26,6 +27,7 @@ async def generate_with_fallback(
             if round_:
                 await asyncio.sleep(PAUSE_SECONDS)
             for model in models:
+                attempt = time.monotonic()
                 try:
                     response = await asyncio.wait_for(
                         client.aio.models.generate_content(
@@ -33,9 +35,11 @@ async def generate_with_fallback(
                         ),
                         ATTEMPT_SECONDS,
                     )
+                    log.info("%s: %.1fs", model, time.monotonic() - attempt)
                     return parse((response.text or "").strip())
                 except Exception as exc:
-                    log.warning("%s: %s %.120s", model, type(exc).__name__, exc)
+                    log.warning("%s: %s %.120s (%.1fs)", model, type(exc).__name__, exc,
+                                time.monotonic() - attempt)
                     error = exc
     raise error or RuntimeError("Kein Modell eingetragen")
 
