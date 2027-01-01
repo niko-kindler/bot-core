@@ -56,10 +56,12 @@ class CoreDatabase:
     Schema und Migrationen nach: super().__init__(path, SCHEMA, MIGRATIONS)."""
 
     def __init__(self, path: str, schema: str = "",
-                 migrations: tuple[tuple[str, dict[str, str]], ...] = ()):
+                 migrations: tuple[tuple[str, dict[str, str]], ...] = (),
+                 *, check_same_thread: bool = True):
         if path != ":memory:":
             Path(path).parent.mkdir(parents=True, exist_ok=True)
-        self.con = sqlite3.connect(path, isolation_level=None)  # Autocommit
+        self.con = sqlite3.connect(path, isolation_level=None,  # Autocommit
+                                   check_same_thread=check_same_thread)
         self.con.row_factory = sqlite3.Row
         self.con.executescript(CORE_SCHEMA + schema)
         for table, columns in migrations:
